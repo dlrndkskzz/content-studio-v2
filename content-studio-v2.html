@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Studio v2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&display=swap');
+
+:root {
+  --bg: #f7f5f2;
+  --bg2: #eeebe6;
+  --surface: #ffffff;
+  --border: #e0dbd4;
+  --border2: #ccc7bf;
+  --ink: #1a1714;
+  --ink2: #6b6560;
+  --ink3: #a8a29c;
+  --rose: #c17d6b;
+  --rose-soft: #f0e8e5;
+  --sage: #7a9e8e;
+  --sage-soft: #eaf1ee;
+  --gold: #b89a6a;
+  --gold-soft: #f4eed9;
+  --blue: #5b8db8;
+  --blue-soft: #e8f0f7;
+  --green: #5a9672;
+  --red: #d05050;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ─── 헤더 ─── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.logo em { color: var(--rose); font-style: italic; }
+.api-badge {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--ink3);
+  padding: 5px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+.dot { width:6px; height:6px; border-radius:50%; background:var(--red); }
+.dot.on { background:var(--green); }
+
+/* ─── 스텝 네비 ─── */
+.step-nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  padding: 0 28px;
+  gap: 0;
+  overflow-x: auto;
+}
+.step-tab {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 20px;
+  font-size: 13px;
+  color: var(--ink3);
+  cursor: pointer;
+  border: none; background: none;
+  font-family: 'Noto Sans KR', sans-serif;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.step-tab:hover { color: var(--ink); }
+.step-tab.active { color: var(--rose); border-bottom-color: var(--rose); font-weight: 700; }
+.step-tab .snum {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--bg2);
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink3);
+}
+.step-tab.active .snum { background: var(--rose); color: #fff; }
+.step-tab.done .snum { background: var(--green); color: #fff; }
+
+/* ─── 메인 ─── */
+.main { max-width: 880px; margin: 0 auto; padding: 36px 24px; }
+
+/* ─── 패널 ─── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+.panel-head { margin-bottom: 28px; }
+.panel-head h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px; font-weight: 400;
+  margin-bottom: 6px;
+}
+.panel-head p { font-size: 13.5px; color: var(--ink2); line-height: 1.65; }
+
+/* ─── 카드 ─── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.card-label {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink3); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 6px;
+}
+.card-label .clr { width:8px; height:8px; border-radius:50%; }
+
+/* ─── 폼 ─── */
+.fg { margin-bottom: 16px; }
+.fg label { display:block; font-size:12px; color:var(--ink2); margin-bottom:5px; font-weight:500; }
+input[type=text], input[type=password], textarea, select {
+  width:100%; padding:10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 13.5px; color: var(--ink);
+  background: var(--bg);
+  outline: none; transition: border-color 0.15s;
+  resize: vertical;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--rose); background: #fff; }
+textarea { min-height: 80px; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+/* ─── 버튼 ─── */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 20px; border-radius: 10px;
+  font-size: 13.5px; font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 500; cursor: pointer; border: none;
+  transition: all 0.15s;
+}
+.btn-rose { background: var(--rose); color: #fff; }
+.btn-rose:hover { background: #ad6e5d; }
+.btn-outline { background: transparent; border: 1.5px solid var(--border2); color: var(--ink2); }
+.btn-outline:hover { border-color: var(--rose); color: var(--rose); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+
+/* ─── 레퍼런스 업로드 영역 (핵심!) ─── */
+.ref-upload-area {
+  border: 2px dashed var(--border2);
+  border-radius: 14px;
+  padding: 32px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg);
+  position: relative;
+}
+.ref-upload-area:hover, .ref-upload-area.drag { 
+  border-color: var(--rose); 
+  background: var(--rose-soft); 
+}
+.ref-upload-area .upload-icon { font-size: 36px; margin-bottom: 10px; }
+.ref-upload-area h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.ref-upload-area p { font-size: 12.5px; color: var(--ink2); line-height: 1.6; }
+.ref-upload-area input[type=file] { 
+  position:absolute; inset:0; opacity:0; cursor:pointer; 
+}
+
+/* ─── 업로드된 레퍼런스 그리드 ─── */
+.ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.ref-item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  background: var(--bg2);
+}
+.ref-item img { width:100%; height:100%; object-fit:cover; }
+.ref-item .ref-overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.2s;
+  gap: 6px;
+}
+.ref-item:hover .ref-overlay { opacity: 1; }
+.ref-item .ref-overlay button {
+  background: rgba(255,255,255,0.9);
+  border: none; border-radius: 6px;
+  padding: 5px 12px; font-size: 12px;
+  cursor: pointer; color: var(--ink);
+  font-family: 'Noto Sans KR', sans-serif;
+}
+.ref-item .analyzed-badge {
+  position: absolute; top: 6px; right: 6px;
+  background: var(--green); color: #fff;
+  font-size: 10px; padding: 2px 7px;
+  border-radius: 10px; font-weight: 700;
+}
+.ref-item .analyzing-badge {
+  position: absolute; top: 6px; right: 6px;
+  background: var(--gold); color: #fff;
+  font-size: 10px; padding: 2px 7px;
+  border-radius: 10px;
+}
+
+/* ─── 학습 결과 ─── */
+.learned-box {
+  background: var(--sage-soft);
+  border: 1px solid #c3d9d0;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-top: 16px;
+}
+.learned-box h4 { font-size: 13px; font-weight: 700; color: var(--sage); margin-bottom: 10px; }
+.learned-tag {
+  display: inline-block;
+  background: #fff;
+  border: 1px solid #c3d9d0;
+  color: var(--sage);
+  padding: 3px 10px; border-radius: 12px;
+  font-size: 12px; margin: 3px;
+}
+
+/* ─── 생성 패널: 좌우 분할 ─── */
+.gen-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 700px) { .gen-layout { grid-template-columns: 1fr; } }
+
+/* ─── 결과 슬라이드 ─── */
+.result-slides {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.result-slide {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.result-slide:hover { border-color: var(--rose); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.result-slide .slide-img {
+  width: 100%; aspect-ratio: 1;
+  background: var(--bg2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--ink3);
+  overflow: hidden; position: relative;
+}
+.result-slide .slide-img img { width:100%; height:100%; object-fit:cover; }
+.result-slide .slide-text {
+  padding: 10px 12px;
+}
+.result-slide .slide-num { font-size: 10px; color: var(--ink3); margin-bottom: 3px; }
+.result-slide .slide-title { font-size: 13px; font-weight: 700; line-height: 1.4; }
+.result-slide .slide-body { font-size: 11.5px; color: var(--ink2); margin-top: 4px; line-height: 1.5; }
+
+/* ─── 출력 박스 ─── */
+.out-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  font-size: 13.5px; line-height: 1.75;
+  color: var(--ink);
+  white-space: pre-wrap;
+  min-height: 100px;
+  position: relative;
+}
+.out-placeholder { color: var(--ink3); font-size: 13px; }
+.copy-btn {
+  position: absolute; top: 10px; right: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 4px 10px; border-radius: 6px;
+  font-size: 11.5px; cursor: pointer; color: var(--ink2);
+  transition: all 0.15s;
+}
+.copy-btn:hover { border-color: var(--rose); color: var(--rose); }
+
+/* ─── 로딩 ─── */
+.loading-bar {
+  height: 2px; background: linear-gradient(90deg,transparent,var(--rose),transparent);
+  animation: lbar 1.3s ease-in-out infinite;
+  border-radius: 2px; margin-bottom: 10px;
+}
+@keyframes lbar { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+
+/* ─── 타임라인 ─── */
+.tl-row {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.tl-row:last-child { border-bottom: none; }
+.tl-time {
+  background: var(--bg2); color: var(--rose);
+  padding: 3px 8px; border-radius: 6px;
+  font-size: 11px; font-family: monospace;
+  flex-shrink: 0; min-width: 60px; text-align: center;
+  margin-top: 2px;
+}
+.tl-content h4 { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+.tl-content p { font-size: 12px; color: var(--ink2); line-height: 1.5; }
+
+/* ─── 플랫폼 카드 ─── */
+.plat-grid {
+  display: grid; grid-template-columns: repeat(2,1fr); gap: 10px;
+  margin-bottom: 20px;
+}
+.plat-card {
+  border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 14px; cursor: pointer; transition: all 0.15s;
+  background: var(--bg);
+  display: flex; align-items: center; gap: 12px;
+}
+.plat-card:hover { border-color: var(--rose); }
+.plat-card.sel { border-color: var(--rose); background: var(--rose-soft); }
+.plat-card .pi { font-size: 22px; }
+.plat-card .pt { font-size: 13px; font-weight: 700; }
+.plat-card .pd { font-size: 11.5px; color: var(--ink2); }
+
+/* ─── 토스트 ─── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--ink); color: #fff;
+  padding: 12px 18px; border-radius: 10px;
+  font-size: 13px; z-index: 999;
+  opacity: 0; transform: translateY(8px); transition: all 0.25s;
+  pointer-events: none; max-width: 300px;
+}
+.toast.show { opacity:1; transform:translateY(0); }
+
+/* ─── 진행 상태 표시 ─── */
+.progress-strip {
+  background: var(--gold-soft);
+  border: 1px solid #e0d09a;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px; color: var(--ink2);
+  margin-bottom: 16px;
+  display: none;
+}
+.progress-strip.show { display: block; }
+
+/* ─── 이미지 비교 ─── */
+.compare-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin-top: 12px;
+}
+.compare-box {
+  border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+}
+.compare-box .cb-label {
+  font-size: 11px; color: var(--ink3); padding: 8px 12px;
+  border-bottom: 1px solid var(--border); background: var(--bg2);
+  font-weight: 700; letter-spacing: 0.05em;
+}
+.compare-box .cb-img {
+  aspect-ratio: 1; background: var(--bg2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--ink3); overflow: hidden;
+}
+.compare-box .cb-img img { width:100%; height:100%; object-fit:cover; }
+
+@media (max-width: 600px) {
+  .row2 { grid-template-columns:1fr; }
+  .plat-grid { grid-template-columns:1fr 1fr; }
+  .result-slides { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Content<em>Studio</em></div>
+  <div class="api-badge">
+    <div class="dot" id="apidot"></div>
+    <span id="apitext">API 설정 필요</span>
+  </div>
+</header>
+
+<nav class="step-nav">
+  <button class="step-tab active" onclick="goto('ref',this)">
+    <span class="snum" id="sn1">1</span> 레퍼런스 학습
+  </button>
+  <button class="step-tab" onclick="goto('brand',this)">
+    <span class="snum" id="sn2">2</span> 브랜드 설정
+  </button>
+  <button class="step-tab" onclick="goto('gen',this)">
+    <span class="snum" id="sn3">3</span> 컨텐츠 생성
+  </button>
+  <button class="step-tab" onclick="goto('video',this)">
+    <span class="snum" id="sn4">4</span> 영상 스크립트
+  </button>
+  <button class="step-tab" onclick="goto('keys',this)">
+    <span class="snum" id="sn5">⚙</span> API 키
+  </button>
+</nav>
+
+<div class="main">
+
+<!-- ══ STEP 1: 레퍼런스 학습 ══ -->
+<div class="panel active" id="panel-ref">
+  <div class="panel-head">
+    <h2>레퍼런스 이미지 학습</h2>
+    <p>잘 만들어진 컨텐츠 이미지를 올리면 AI가 레이아웃·색감·구성을 분석해요.<br>
+    이 스타일을 기억하고 새 컨텐츠를 만들 때 똑같이 적용해드려요.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label"><span class="clr" style="background:var(--rose)"></span> 레퍼런스 이미지 업로드</div>
+
+    <div class="ref-upload-area" id="uploadArea">
+      <input type="file" multiple accept="image/*" onchange="onRefUpload(this)" id="refFileInput">
+      <div class="upload-icon">🖼️</div>
+      <h3>이미지를 드래그하거나 클릭해서 올려주세요</h3>
+      <p>잘 만든 카드뉴스, 제품 사진, 인스타 게시물 등<br>
+      내가 원하는 스타일의 이미지를 <strong>여러 장</strong> 올릴수록 정확해요</p>
+      <p style="margin-top:8px;font-size:11.5px;color:var(--ink3)">JPG, PNG, WEBP · 최대 10장</p>
+    </div>
+
+    <div class="ref-grid" id="refGrid"></div>
+  </div>
+
+  <div class="card" id="analyzeCard" style="display:none">
+    <div class="card-label"><span class="clr" style="background:var(--sage)"></span> AI 스타일 분석</div>
+    <p style="font-size:13px;color:var(--ink2);margin-bottom:14px">
+      업로드된 이미지에서 디자인 패턴을 추출해요.<br>
+      이미지가 많을수록 더 정확하게 학습해요.
+    </p>
+    <div class="actions">
+      <button class="btn btn-rose" onclick="analyzeAll()" id="analyzeBtn">🔍 전체 이미지 분석 시작</button>
+      <span style="font-size:12px;color:var(--ink3);align-self:center" id="analyzeCount"></span>
+    </div>
+
+    <div id="learnedResult" style="display:none">
+      <div class="learned-box" id="learnedBox">
+        <h4>🧠 학습된 스타일 패턴</h4>
+        <div id="learnedTags"></div>
+        <div style="margin-top:12px">
+          <div style="position:relative">
+            <div class="out-box" id="learnedDetail" style="font-size:12.5px;min-height:60px"></div>
+            <button class="copy-btn" onclick="copyEl('learnedDetail')">복사</button>
+          </div>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn btn-rose" onclick="goto('brand', document.querySelectorAll('.step-tab')[1])">다음 → 브랜드 설정</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STEP 2: 브랜드 설정 ══ -->
+<div class="panel" id="panel-brand">
+  <div class="panel-head">
+    <h2>브랜드 설정</h2>
+    <p>한 번만 입력하면 모든 컨텐츠에 자동 반영돼요.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label"><span class="clr" style="background:var(--rose)"></span> 기본 정보</div>
+    <div class="row2">
+      <div class="fg"><label>브랜드명</label><input id="bName" type="text" placeholder="예: 로나이"></div>
+      <div class="fg"><label>카테고리</label><input id="bCat" type="text" placeholder="예: 스킨케어, 기초화장품"></div>
+    </div>
+    <div class="row2">
+      <div class="fg"><label>타겟 고객</label><input id="bTarget" type="text" placeholder="예: 20~40대 피부 고민 여성"></div>
+      <div class="fg"><label>슬로건</label><input id="bSlogan" type="text" placeholder="예: 내 피부가 좋아지는 순간"></div>
+    </div>
+    <div class="fg"><label>주요 제품 / 성분 키워드</label>
+      <textarea id="bProducts" placeholder="예: 세라마이드 앰플, 히알루론산 토너, 나이아신아마이드 세럼"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label"><span class="clr" style="background:var(--gold)"></span> 톤앤매너</div>
+    <div class="fg"><label>브랜드 톤 (직접 입력)</label>
+      <input id="bTone" type="text" placeholder="예: 따뜻하고 감성적인, 신뢰감 있는, 공감형">
+    </div>
+    <div class="row2">
+      <div class="fg"><label>금지 표현</label>
+        <input id="bForbid" type="text" placeholder="예: 최고, 1등, 기적">
+      </div>
+      <div class="fg"><label>필수 포함 요소</label>
+        <input id="bMust" type="text" placeholder="예: 성분명, 피부 타입 언급">
+      </div>
+    </div>
+    <div class="fg"><label>잘 된 컨텐츠 스타일 메모</label>
+      <textarea id="bRef" placeholder="예: 실패 경험담으로 시작, 성분을 쉽게 설명, 자연스러운 마무리"></textarea>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-rose" onclick="saveBrand()">✅ 저장</button>
+    <button class="btn btn-outline" onclick="fillExample()">💡 로나이 예시 채우기</button>
+    <button class="btn btn-outline" onclick="goto('gen',document.querySelectorAll('.step-tab')[2])">다음 → 컨텐츠 생성</button>
+  </div>
+</div>
+
+<!-- ══ STEP 3: 컨텐츠 생성 ══ -->
+<div class="panel" id="panel-gen">
+  <div class="panel-head">
+    <h2>컨텐츠 생성</h2>
+    <p>주제만 입력하면 학습된 레퍼런스 스타일 + 브랜드 톤으로 텍스트와 이미지 설명을 만들어요.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label"><span class="clr" style="background:var(--rose)"></span> 플랫폼 선택</div>
+    <div class="plat-grid">
+      <div class="plat-card sel" data-p="instagram" onclick="selPlat(this)">
+        <span class="pi">📸</span>
+        <div><div class="pt">인스타그램</div><div class="pd">카드뉴스 · 캡션</div></div>
+      </div>
+      <div class="plat-card" data-p="naver" onclick="selPlat(this)">
+        <span class="pi">📝</span>
+        <div><div class="pt">네이버 블로그</div><div class="pd">SEO 포스팅</div></div>
+      </div>
+      <div class="plat-card" data-p="store" onclick="selPlat(this)">
+        <span class="pi">🛒</span>
+        <div><div class="pt">스마트스토어</div><div class="pd">상세페이지 카피</div></div>
+      </div>
+      <div class="plat-card" data-p="youtube" onclick="selPlat(this)">
+        <span class="pi">🎥</span>
+        <div><div class="pt">유튜브 / 쇼츠</div><div class="pd">제목 · 설명</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label"><span class="clr" style="background:var(--blue)"></span> 생성 정보</div>
+    <div class="row2">
+      <div class="fg"><label>주제 / 소재</label>
+        <input id="gTopic" type="text" placeholder="예: 세라마이드 앰플 신제품 출시">
+      </div>
+      <div class="fg"><label>핵심 키워드</label>
+        <input id="gKeyword" type="text" placeholder="예: 피부장벽, 수분, 건성피부">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="fg"><label>슬라이드 / 섹션 수</label>
+        <select id="gSlides">
+          <option value="5">5장</option>
+          <option value="7" selected>7장</option>
+          <option value="10">10장</option>
+        </select>
+      </div>
+      <div class="fg"><label>추가 요청</label>
+        <input id="gExtra" type="text" placeholder="예: 건성피부 집중, 20대 직장인 공감">
+      </div>
+    </div>
+
+    <!-- 학습된 스타일 반영 표시 -->
+    <div id="styleChip" style="display:none;margin-top:4px">
+      <div style="font-size:12px;color:var(--sage);display:flex;align-items:center;gap:6px">
+        <span>🧠</span> 학습된 레퍼런스 스타일 반영 중
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-rose" onclick="generate()" id="genBtn">🚀 컨텐츠 생성</button>
+    <button class="btn btn-outline" onclick="generate(true)">🔄 다시 생성</button>
+  </div>
+
+  <!-- 생성 결과 -->
+  <div id="genResult" style="display:none;margin-top:24px">
+
+    <!-- 슬라이드 카드 미리보기 -->
+    <div class="card">
+      <div class="card-label"><span class="clr" style="background:var(--rose)"></span> 슬라이드 구성 미리보기</div>
+      <div class="result-slides" id="resultSlides"></div>
+    </div>
+
+    <!-- 레퍼런스 이미지와 새 이미지 비교 -->
+    <div class="card" id="compareCard" style="display:none">
+      <div class="card-label"><span class="clr" style="background:var(--gold)"></span> 레퍼런스 → 새 컨텐츠 비교</div>
+      <p style="font-size:12.5px;color:var(--ink2);margin-bottom:12px">
+        같은 레이아웃 구조로, 내용과 이미지만 교체된 결과예요.
+      </p>
+      <div class="compare-row" id="compareRow"></div>
+    </div>
+
+    <!-- 전체 텍스트 -->
+    <div class="card">
+      <div class="card-label"><span class="clr" style="background:var(--blue)"></span> 전체 스크립트 / 캡션</div>
+      <div style="position:relative">
+        <div class="out-box" id="genOutput"></div>
+        <button class="copy-btn" onclick="copyEl('genOutput')">복사</button>
+      </div>
+    </div>
+
+    <!-- 이미지 설명 (DALL-E용) -->
+    <div class="card">
+      <div class="card-label"><span class="clr" style="background:var(--sage)"></span> 슬라이드별 이미지 설명 (교체할 이미지 가이드)</div>
+      <div style="position:relative">
+        <div class="out-box" id="imgDescOutput"></div>
+        <button class="copy-btn" onclick="copyEl('imgDescOutput')">복사</button>
+      </div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn btn-outline" onclick="generateImages()" id="imgGenBtn">🎨 DALL-E로 이미지 자동 생성</button>
+        <span style="font-size:12px;color:var(--ink3);align-self:center">OpenAI 키 필요 · 장당 약 50원</span>
+      </div>
+    </div>
+
+    <!-- 생성된 이미지 그리드 -->
+    <div class="card" id="genImgCard" style="display:none">
+      <div class="card-label"><span class="clr" style="background:var(--gold)"></span> 생성된 이미지</div>
+      <div class="ref-grid" id="genImgGrid"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ STEP 4: 영상 스크립트 ══ -->
+<div class="panel" id="panel-video">
+  <div class="panel-head">
+    <h2>영상 스크립트</h2>
+    <p>릴스·쇼츠용 타임라인 스크립트와 장면별 촬영 가이드를 만들어드려요.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label"><span class="clr" style="background:var(--rose)"></span> 영상 설정</div>
+    <div class="row2">
+      <div class="fg"><label>주제</label>
+        <input id="vTopic" type="text" placeholder="예: 앰플 30일 사용 후기">
+      </div>
+      <div class="fg"><label>길이</label>
+        <select id="vLen">
+          <option value="15">15초</option>
+          <option value="30" selected>30초</option>
+          <option value="60">60초</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="fg"><label>형식</label>
+        <select id="vType">
+          <option value="사용 후기">사용 후기형</option>
+          <option value="튜토리얼">튜토리얼형</option>
+          <option value="Before/After">Before/After형</option>
+          <option value="꿀팁 정보">꿀팁 정보형</option>
+          <option value="브이로그">브이로그형</option>
+        </select>
+      </div>
+      <div class="fg"><label>플랫폼</label>
+        <select id="vPlat">
+          <option value="인스타 릴스">인스타 릴스</option>
+          <option value="유튜브 쇼츠">유튜브 쇼츠</option>
+          <option value="틱톡">틱톡</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-rose" onclick="makeVideo()" id="vidBtn">🎬 스크립트 생성</button>
+  </div>
+
+  <div id="vidResult" style="display:none;margin-top:20px">
+    <div class="card">
+      <div class="card-label"><span class="clr" style="background:var(--rose)"></span> 타임라인</div>
+      <div id="vidTimeline"></div>
+    </div>
+    <div class="card">
+      <div class="card-label"><span class="clr" style="background:var(--ink3)"></span> 전체 스크립트 + 촬영 가이드</div>
+      <div style="position:relative">
+        <div class="out-box" id="vidOutput"></div>
+        <button class="copy-btn" onclick="copyEl('vidOutput')">복사</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STEP 5: API 키 ══ -->
+<div class="panel" id="panel-keys">
+  <div class="panel-head">
+    <h2>API 키 설정</h2>
+    <p>이 기기에만 저장돼요. 외부로 전송되지 않아요.</p>
+  </div>
+  <div class="card">
+    <div class="card-label"><span class="clr" style="background:var(--rose)"></span> Claude API (텍스트·이미지 분석)</div>
+    <div class="fg"><label>Anthropic API Key</label>
+      <input type="password" id="cKey" placeholder="sk-ant-api03-...">
+    </div>
+    <button class="btn btn-outline" onclick="testKey()" style="margin-top:4px">연결 테스트</button>
+  </div>
+  <div class="card">
+    <div class="card-label"><span class="clr" style="background:var(--blue)"></span> OpenAI API (이미지 생성 · 선택)</div>
+    <div class="fg"><label>OpenAI API Key</label>
+      <input type="password" id="oKey" placeholder="sk-proj-...">
+    </div>
+    <p style="font-size:12px;color:var(--ink3);margin-top:6px">없어도 텍스트·스크립트 생성은 가능해요. 이미지 자동생성만 불가.</p>
+  </div>
+  <button class="btn btn-rose" onclick="saveKeys()">🔒 저장</button>
+</div>
+
+</div><!-- /main -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── 상태 ──
+const S = {
+  keys: {c:'', o:''},
+  brand: {},
+  refs: [],        // {id, url, base64, analysis}
+  learnedStyle: '',
+  platform: 'instagram',
+  lastGenerated: null,
+  imgDescs: []
+};
+
+// ── 초기 로드 ──
+(()=>{
+  try {
+    const s = JSON.parse(localStorage.getItem('cs2')||'{}');
+    Object.assign(S, s);
+    if(S.keys.c){ document.getElementById('cKey').value=S.keys.c; setApiStatus(true); }
+    if(S.keys.o) document.getElementById('oKey').value=S.keys.o;
+    loadBrandUI();
+    restoreRefs();
+    if(S.learnedStyle) showLearned(S.learnedStyle);
+  }catch(e){}
+})();
+
+function save(){ localStorage.setItem('cs2', JSON.stringify(S)); }
+
+// ── 네비 ──
+function goto(id, tabEl){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.step-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(tabEl) tabEl.classList.add('active');
+}
+
+// ── API 상태 ──
+function setApiStatus(ok){
+  document.getElementById('apidot').className = 'dot'+(ok?' on':'');
+  document.getElementById('apitext').textContent = ok ? 'Claude 연결됨' : 'API 설정 필요';
+}
+
+// ── 키 저장 ──
+function saveKeys(){
+  S.keys.c = document.getElementById('cKey').value.trim();
+  S.keys.o = document.getElementById('oKey').value.trim();
+  save(); setApiStatus(!!S.keys.c);
+  toast('저장됐어요 🔒');
+}
+
+async function testKey(){
+  const k = document.getElementById('cKey').value.trim();
+  if(!k){ toast('키를 입력해주세요'); return; }
+  toast('테스트 중...');
+  try{
+    await claude('안녕, 한 줄로 답해', k);
+    setApiStatus(true); toast('연결 성공! ✅');
+  }catch(e){ toast('실패: '+e.message); }
+}
+
+// ── Claude API ──
+async function claude(prompt, keyOverride, imageBase64s){
+  const key = keyOverride || S.keys.c;
+  if(!key) throw new Error('Claude API 키가 없어요 → [API 키] 탭에서 설정해주세요');
+
+  const content = [];
+
+  // 이미지들 먼저
+  if(imageBase64s && imageBase64s.length){
+    imageBase64s.forEach(b64 => {
+      const mtype = b64.startsWith('data:image/png') ? 'image/png' :
+                    b64.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+      content.push({
+        type:'image',
+        source:{ type:'base64', media_type: mtype, data: b64.split(',')[1] }
+      });
+    });
+  }
+  content.push({ type:'text', text: prompt });
+
+  const res = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key': key,
+      'anthropic-version':'2023-06-01'
+    },
+    body: JSON.stringify({
+      model:'claude-sonnet-4-6',
+      max_tokens:2000,
+      messages:[{role:'user', content}]
+    })
+  });
+  if(!res.ok){
+    const e = await res.json().catch(()=>({}));
+    throw new Error(e.error?.message || `오류 ${res.status}`);
+  }
+  const d = await res.json();
+  return d.content[0].text;
+}
+
+// ════════════════════════════════
+// STEP 1: 레퍼런스 학습
+// ════════════════════════════════
+
+// 드래그앤드롭
+const ua = document.getElementById('uploadArea');
+ua.addEventListener('dragover', e=>{ e.preventDefault(); ua.classList.add('drag'); });
+ua.addEventListener('dragleave', ()=>ua.classList.remove('drag'));
+ua.addEventListener('drop', e=>{
+  e.preventDefault(); ua.classList.remove('drag');
+  handleFiles([...e.dataTransfer.files]);
+});
+
+function onRefUpload(input){ handleFiles([...input.files]); }
+
+function handleFiles(files){
+  const imgs = files.filter(f=>f.type.startsWith('image/')).slice(0, 10 - S.refs.length);
+  if(!imgs.length) return;
+  imgs.forEach(f=>{
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const id = 'r'+Date.now()+Math.random();
+      S.refs.push({ id, url: e.target.result, base64: e.target.result, analysis:'' });
+      save();
+      renderRefGrid();
+      document.getElementById('analyzeCard').style.display = 'block';
+      updateAnalyzeCount();
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function restoreRefs(){
+  if(S.refs.length){
+    renderRefGrid();
+    document.getElementById('analyzeCard').style.display = 'block';
+    updateAnalyzeCount();
+  }
+}
+
+function renderRefGrid(){
+  const grid = document.getElementById('refGrid');
+  grid.innerHTML = S.refs.map((r,i)=>`
+    <div class="ref-item" id="ri_${r.id}">
+      <img src="${r.url}" alt="ref${i+1}">
+      ${r.analysis
+        ? `<span class="analyzed-badge">분석 완료</span>`
+        : `<span class="analyzing-badge">미분석</span>`}
+      <div class="ref-overlay">
+        <button onclick="removeRef('${r.id}')">🗑 삭제</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function removeRef(id){
+  S.refs = S.refs.filter(r=>r.id!==id);
+  save(); renderRefGrid(); updateAnalyzeCount();
+  if(!S.refs.length){ document.getElementById('analyzeCard').style.display='none'; }
+}
+
+function updateAnalyzeCount(){
+  const done = S.refs.filter(r=>r.analysis).length;
+  document.getElementById('analyzeCount').textContent =
+    `${done}/${S.refs.length}장 분석됨`;
+}
+
+// 전체 분석
+async function analyzeAll(){
+  if(!S.keys.c){ toast('Claude API 키를 먼저 설정해주세요 → [API 키] 탭'); return; }
+  if(!S.refs.length){ toast('이미지를 먼저 업로드해주세요'); return; }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true; btn.textContent = '분석 중...';
+
+  // 이미지들을 한꺼번에 Claude에 보내서 분석
+  const unanalyzed = S.refs.filter(r=>!r.analysis);
+  
+  try {
+    const b64s = unanalyzed.map(r=>r.base64);
+    const prompt = `다음 ${b64s.length}장의 컨텐츠 이미지를 분석해서 디자인 패턴을 추출해주세요.
+
+분석 항목:
+1. 전체 레이아웃 구조 (텍스트/이미지 배치 방식)
+2. 색상 팔레트 (주요 색상, 배경색, 강조색)
+3. 타이포그래피 스타일 (폰트 크기 비율, 굵기, 정렬)
+4. 이미지 스타일 (사진 분위기, 색감, 피사체 위치)
+5. 반복되는 구성 요소 (아이콘, 구분선, 버튼 등)
+6. 전체적인 무드 & 톤
+
+출력 형식:
+[레이아웃] ...
+[색상] ...
+[타이포] ...
+[이미지스타일] ...
+[반복요소] ...
+[무드] ...
+[새 컨텐츠 생성 시 적용 가이드] (새 컨텐츠를 만들 때 이 스타일을 유지하려면 어떻게 해야 하는지 구체적으로)`;
+
+    const analysis = await claude(prompt, null, b64s);
+
+    // 모든 미분석 ref에 결과 저장
+    unanalyzed.forEach(r => { r.analysis = analysis; });
+    S.learnedStyle = analysis;
+    save();
+    renderRefGrid();
+    updateAnalyzeCount();
+    showLearned(analysis);
+    toast('분석 완료! 이제 컨텐츠를 생성할 수 있어요 ✅');
+
+  } catch(e) {
+    toast('분석 오류: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🔍 전체 이미지 분석 시작';
+  }
+}
+
+function showLearned(text){
+  document.getElementById('learnedResult').style.display = 'block';
+  document.getElementById('learnedDetail').textContent = text;
+
+  // 태그 추출
+  const tags = [];
+  const patterns = [
+    [/\[레이아웃\]\s*(.+)/,'📐'],
+    [/\[색상\]\s*(.+)/,'🎨'],
+    [/\[무드\]\s*(.+)/,'✨'],
+    [/\[이미지스타일\]\s*(.+)/,'📸'],
+  ];
+  patterns.forEach(([re, icon])=>{
+    const m = text.match(re);
+    if(m){ tags.push(`${icon} ${m[1].trim().slice(0,30)}`); }
+  });
+
+  document.getElementById('learnedTags').innerHTML =
+    tags.map(t=>`<span class="learned-tag">${t}</span>`).join('');
+
+  // 생성 탭에 스타일 칩 표시
+  document.getElementById('styleChip').style.display = 'block';
+}
+
+// ════════════════════════════════
+// STEP 2: 브랜드
+// ════════════════════════════════
+function saveBrand(){
+  S.brand = {
+    name: document.getElementById('bName').value,
+    cat: document.getElementById('bCat').value,
+    target: document.getElementById('bTarget').value,
+    slogan: document.getElementById('bSlogan').value,
+    products: document.getElementById('bProducts').value,
+    tone: document.getElementById('bTone').value,
+    forbid: document.getElementById('bForbid').value,
+    must: document.getElementById('bMust').value,
+    ref: document.getElementById('bRef').value,
+  };
+  save(); toast('브랜드 저장 완료 ✅');
+}
+
+function loadBrandUI(){
+  const b = S.brand;
+  if(!b.name) return;
+  ['Name','Cat','Target','Slogan','Products','Tone','Forbid','Must','Ref']
+    .forEach(k => {
+      const el = document.getElementById('b'+k);
+      if(el) el.value = b[k.toLowerCase()] || '';
+    });
+}
+
+function fillExample(){
+  document.getElementById('bName').value='로나이';
+  document.getElementById('bCat').value='한국 스킨케어, 기초화장품';
+  document.getElementById('bTarget').value='20~40대 피부 고민 있는 여성';
+  document.getElementById('bSlogan').value='내 피부가 좋아지는 순간';
+  document.getElementById('bProducts').value='세라마이드 앰플, 히알루론산 토너, 나이아신아마이드 세럼, 약산성 클렌저';
+  document.getElementById('bTone').value='따뜻하고 감성적인, 신뢰감 있는, 공감형';
+  document.getElementById('bForbid').value='최고, 1등, 기적, 과장된 효능';
+  document.getElementById('bMust').value='성분명 구체적 언급, 피부 타입별 설명';
+  document.getElementById('bRef').value='실패 경험담으로 시작, 성분을 쉽게 풀어서 설명, 자연스러운 마무리';
+  toast('예시 채워짐! 저장 버튼 눌러주세요');
+}
+
+function brandCtx(){
+  const b = S.brand;
+  return `브랜드: ${b.name||'(미설정)'}
+카테고리: ${b.cat||''}
+타겟: ${b.target||''}
+슬로건: ${b.slogan||''}
+주요제품/성분: ${b.products||''}
+톤앤매너: ${b.tone||''}
+금지표현: ${b.forbid||''}
+필수요소: ${b.must||''}
+스타일메모: ${b.ref||''}`;
+}
+
+// ════════════════════════════════
+// STEP 3: 컨텐츠 생성
+// ════════════════════════════════
+function selPlat(el){
+  document.querySelectorAll('.plat-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  S.platform = el.dataset.p;
+}
+
+async function generate(retry){
+  const topic = document.getElementById('gTopic').value.trim();
+  if(!topic){ toast('주제를 입력해주세요'); return; }
+
+  const slides = document.getElementById('gSlides').value;
+  const kw = document.getElementById('gKeyword').value;
+  const extra = document.getElementById('gExtra').value;
+  const platNames = {
+    instagram:'인스타그램 카드뉴스',
+    naver:'네이버 블로그',
+    store:'스마트스토어 상세페이지',
+    youtube:'유튜브/쇼츠'
+  };
+
+  const styleSection = S.learnedStyle
+    ? `\n[학습된 레퍼런스 스타일 - 반드시 이 스타일 유지]\n${S.learnedStyle}\n`
+    : '';
+
+  const prompt = `당신은 ${S.brand.name||'브랜드'}의 전담 SNS 에디터입니다.
+
+[브랜드 정보]
+${brandCtx()}
+${styleSection}
+[생성 요청]
+플랫폼: ${platNames[S.platform]||'SNS'}
+주제: ${topic}
+키워드: ${kw}
+슬라이드/섹션 수: ${slides}
+추가요청: ${extra||'없음'}
+${retry?'이전과 다른 방향으로 새롭게 작성해주세요.':''}
+
+아래 형식으로 출력해주세요:
+
+=== 슬라이드 1 / 훅 ===
+제목:
+부제:
+본문:
+이미지교체설명: (이 슬라이드에 어울리는 이미지를 구체적으로. 구도/색감/피사체/분위기 포함. 레퍼런스 스타일 반영)
+---
+
+(슬라이드 2~${slides-1}도 동일하게)
+
+=== 슬라이드 ${slides} / CTA ===
+제목:
+본문:
+행동유도:
+이미지교체설명:
+---
+
+[전체 캡션 / 해시태그]
+(플랫폼에 맞는 캡션 + 해시태그 25개)`;
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true; btn.textContent = '생성 중...';
+
+  try {
+    const result = await claude(prompt);
+    document.getElementById('genOutput').textContent = result;
+
+    // 이미지 설명만 추출
+    const imgDescs = extractImgDescs(result, parseInt(slides));
+    S.imgDescs = imgDescs;
+    document.getElementById('imgDescOutput').textContent =
+      imgDescs.map((d,i)=>`[슬라이드 ${i+1}]\n${d}`).join('\n\n');
+
+    // 슬라이드 카드 렌더
+    renderResultSlides(result, parseInt(slides));
+
+    // 레퍼런스 비교 표시
+    if(S.refs.length){
+      renderCompare();
+    }
+
+    document.getElementById('genResult').style.display = 'block';
+    toast('생성 완료! ✨');
+  } catch(e) {
+    toast('오류: '+e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🚀 컨텐츠 생성';
+  }
+}
+
+function extractImgDescs(text, count){
+  const descs = [];
+  const matches = text.match(/이미지교체설명[:：]\s*(.+?)(?=\n---|$)/gs) || [];
+  matches.forEach(m=>{
+    const d = m.replace(/이미지교체설명[:：]\s*/,'').trim();
+    descs.push(d);
+  });
+  while(descs.length < count) descs.push('브랜드 스타일에 맞는 제품/라이프스타일 이미지');
+  return descs.slice(0, count);
+}
+
+function renderResultSlides(text, count){
+  const container = document.getElementById('resultSlides');
+  const sections = text.split(/===\s*슬라이드\s*\d+/).filter(Boolean);
+  container.innerHTML = '';
+
+  for(let i=0; i<Math.min(count, sections.length); i++){
+    const sec = sections[i];
+    const title = (sec.match(/제목[:：]\s*(.+)/)||[])[1]?.trim() || `슬라이드 ${i+1}`;
+    const body = (sec.match(/본문[:：]\s*(.+)/)||[])[1]?.trim() || '';
+    const imgDesc = (sec.match(/이미지교체설명[:：]\s*(.+)/)||[])[1]?.trim() || '';
+
+    const refImg = S.refs[i % S.refs.length];
+
+    const card = document.createElement('div');
+    card.className = 'result-slide';
+    card.innerHTML = `
+      <div class="slide-img" id="simg_${i}">
+        ${refImg
+          ? `<img src="${refImg.url}" alt="ref"><div style="position:absolute;inset:0;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;padding:12px;text-align:center">
+              <span style="color:#fff;font-size:11px;line-height:1.4">${title}</span>
+             </div>`
+          : `<span style="font-size:11px;color:var(--ink3);text-align:center;padding:12px">${imgDesc.slice(0,60)}...</span>`
+        }
+      </div>
+      <div class="slide-text">
+        <div class="slide-num">슬라이드 ${i+1}</div>
+        <div class="slide-title">${title}</div>
+        ${body ? `<div class="slide-body">${body.slice(0,60)}${body.length>60?'...':''}</div>` : ''}
+      </div>`;
+    container.appendChild(card);
+  }
+}
+
+function renderCompare(){
+  const row = document.getElementById('compareRow');
+  const ref = S.refs[0];
+  if(!ref) return;
+
+  row.innerHTML = `
+    <div class="compare-box">
+      <div class="cb-label">BEFORE — 레퍼런스</div>
+      <div class="cb-img"><img src="${ref.url}" alt="레퍼런스"></div>
+    </div>
+    <div class="compare-box">
+      <div class="cb-label">AFTER — 새 컨텐츠 (같은 구조, 내용 교체)</div>
+      <div class="cb-img" id="afterImg">
+        <span style="font-size:12px;color:var(--ink3);padding:16px;text-align:center">
+          [이미지 생성] 버튼으로<br>새 이미지를 만들면 여기 표시돼요
+        </span>
+      </div>
+    </div>`;
+  document.getElementById('compareCard').style.display = 'block';
+}
+
+// DALL-E 이미지 생성
+async function generateImages(){
+  if(!S.keys.o){ toast('OpenAI API 키가 필요해요 → [API 키] 탭'); return; }
+  if(!S.imgDescs.length){ toast('먼저 컨텐츠를 생성해주세요'); return; }
+
+  const btn = document.getElementById('imgGenBtn');
+  btn.disabled = true; btn.textContent = '이미지 생성 중...';
+  document.getElementById('genImgCard').style.display = 'block';
+
+  const b = S.brand;
+  const styleHint = S.learnedStyle
+    ? (S.learnedStyle.match(/\[이미지스타일\]\s*(.+)/)||[])[1] || ''
+    : '';
+
+  for(let i=0; i<Math.min(S.imgDescs.length, 5); i++){
+    const desc = S.imgDescs[i];
+    const enhancedPrompt = `${desc}. 
+Brand style: ${b.name||'Korean skincare brand'}, ${styleHint}
+Style: clean, minimal, professional beauty/skincare commercial photography, soft lighting, high quality.
+${S.learnedStyle ? 'Match the visual style from analyzed reference images.' : ''}`;
+
+    try {
+      const r = await fetch('https://api.openai.com/v1/images/generations',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.keys.o},
+        body: JSON.stringify({ model:'dall-e-3', prompt:enhancedPrompt, n:1, size:'1024x1024' })
+      });
+      const d = await r.json();
+      if(d.data?.[0]?.url){
+        addGenImg(d.data[0].url, `슬라이드 ${i+1}`, i===0);
+      }
+    } catch(e) {
+      console.error(e);
+    }
+  }
+
+  btn.disabled = false; btn.textContent = '🎨 DALL-E로 이미지 자동 생성';
+  toast('이미지 생성 완료 🎨');
+}
+
+function addGenImg(url, label, isFirst){
+  const grid = document.getElementById('genImgGrid');
+  const el = document.createElement('div');
+  el.className = 'ref-item';
+  el.innerHTML = `<img src="${url}" alt="${label}">
+    <span class="analyzed-badge">${label}</span>
+    <div class="ref-overlay">
+      <button onclick="window.open('${url}')">🔗 원본 열기</button>
+    </div>`;
+  grid.appendChild(el);
+
+  // 비교 after에도 첫 장 넣기
+  if(isFirst){
+    const after = document.getElementById('afterImg');
+    if(after) after.innerHTML = `<img src="${url}" alt="생성된 이미지">`;
+  }
+}
+
+// ════════════════════════════════
+// STEP 4: 영상 스크립트
+// ════════════════════════════════
+async function makeVideo(){
+  const topic = document.getElementById('vTopic').value.trim();
+  if(!topic){ toast('주제를 입력해주세요'); return; }
+
+  const len = document.getElementById('vLen').value;
+  const type = document.getElementById('vType').value;
+  const plat = document.getElementById('vPlat').value;
+
+  const prompt = `당신은 ${S.brand.name||'브랜드'}의 SNS 영상 PD입니다.
+
+[브랜드 정보]
+${brandCtx()}
+
+[영상 요청]
+플랫폼: ${plat} (9:16 세로)
+길이: ${len}초
+형식: ${type}형
+주제: ${topic}
+
+아래 형식으로 작성:
+
+[제목 후보 3개]
+1.
+2.
+3.
+
+[타임라인 스크립트]
+0~3초 | 훅
+자막:
+장면:
+
+(${len}초까지 5~8구간으로 나눠서)
+
+[촬영 가이드]
+필요 소품:
+조명:
+배경:
+배경음악 분위기:
+
+[자막 전문]
+
+[썸네일]
+문구:
+이미지:`;
+
+  const btn = document.getElementById('vidBtn');
+  btn.disabled = true; btn.textContent = '생성 중...';
+
+  try {
+    const result = await claude(prompt);
+    document.getElementById('vidOutput').textContent = result;
+    renderTimeline(result);
+    document.getElementById('vidResult').style.display = 'block';
+    toast('스크립트 생성 완료 🎬');
+  } catch(e) {
+    toast('오류: '+e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🎬 스크립트 생성';
+  }
+}
+
+function renderTimeline(text){
+  const tl = document.getElementById('vidTimeline');
+  const rows = [...text.matchAll(/(\d+~\d+초)\s*\|\s*(.+)\n자막[:：]\s*(.+?)(?:\n장면[:：]\s*(.+?))?(?=\n\d|$)/gs)];
+  
+  if(!rows.length){
+    tl.innerHTML = '<div class="tl-row"><div class="tl-content"><p>전체 스크립트를 아래에서 확인해주세요.</p></div></div>';
+    return;
+  }
+
+  tl.innerHTML = rows.map(m=>`
+    <div class="tl-row">
+      <div class="tl-time">${m[1]}</div>
+      <div class="tl-content">
+        <h4>${m[2].trim()}</h4>
+        <p>💬 ${m[3].trim()}</p>
+        ${m[4] ? `<p style="margin-top:3px;color:var(--ink3)">🎥 ${m[4].trim()}</p>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+// ── 유틸 ──
+function copyEl(id){
+  navigator.clipboard.writeText(document.getElementById(id).textContent)
+    .then(()=>toast('복사됐어요 📋'));
+}
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
